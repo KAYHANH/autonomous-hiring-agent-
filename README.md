@@ -2,6 +2,12 @@
 
 Minimal local prototype of an autonomous hiring agent built with FastAPI, SQLite, `pdfplumber`, a funnel-style scorer, a stateful 2-round competency interview flow, a real Internshala access probe, and a heuristic authenticity reviewer that prefers evidence and consistency over perplexity tricks.
 
+## Demo video
+
+Recorded local run of the updated prototype:
+
+- [Watch the demo video](./media/hiring-desk-demo.mp4)
+
 ## What it does
 
 - Mocks an Internshala-like jobs API with local JSON data.
