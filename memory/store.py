@@ -9,12 +9,14 @@ from typing import Any
 
 
 DEFAULT_WEIGHTS = {
-    "skill_match": 0.35,
-    "experience": 0.20,
-    "education": 0.10,
-    "projects": 0.15,
+    "skill_match": 0.28,
+    "experience": 0.18,
+    "education": 0.08,
+    "projects": 0.14,
     "location": 0.05,
-    "communication": 0.15,
+    "communication": 0.10,
+    "evidence": 0.10,
+    "authenticity": 0.07,
 }
 
 
@@ -199,9 +201,20 @@ class SQLiteMemory:
 
     def reset_demo_candidates(self, job_id: str) -> None:
         with self.connect() as connection:
+            candidate_rows = connection.execute(
+                "SELECT candidate_id FROM applications WHERE job_id = ? AND source = 'synthetic'",
+                (job_id,),
+            ).fetchall()
+            candidate_ids = [row["candidate_id"] for row in candidate_rows]
             connection.execute("DELETE FROM interviews WHERE job_id = ?", (job_id,))
             connection.execute("DELETE FROM applications WHERE job_id = ?", (job_id,))
-            connection.execute("DELETE FROM candidates WHERE id LIKE 'cand-%'")
+            for candidate_id in candidate_ids:
+                still_used = connection.execute(
+                    "SELECT 1 FROM applications WHERE candidate_id = ? LIMIT 1",
+                    (candidate_id,),
+                ).fetchone()
+                if not still_used:
+                    connection.execute("DELETE FROM candidates WHERE id = ?", (candidate_id,))
 
     def get_candidate(self, candidate_id: str) -> dict[str, Any] | None:
         with self.connect() as connection:
@@ -253,6 +266,14 @@ class SQLiteMemory:
                 (job_id, candidate_id),
             ).fetchone()
         return self._row_to_application(row) if row else None
+
+    def candidate_has_application(self, job_id: str, candidate_id: str) -> bool:
+        with self.connect() as connection:
+            row = connection.execute(
+                "SELECT 1 FROM applications WHERE job_id = ? AND candidate_id = ? LIMIT 1",
+                (job_id, candidate_id),
+            ).fetchone()
+        return row is not None
 
     def save_score(
         self,

@@ -50,7 +50,11 @@ function setStatus(message, tone = "neutral") {
 }
 
 function formatPercent(value) {
-  return `${Math.round(Number(value) * 100)}%`;
+  return `${Math.round(Number(value || 0) * 100)}%`;
+}
+
+function formatCompetency(value) {
+  return Number(value || 0).toFixed(1);
 }
 
 function escapeHtml(value) {
@@ -82,6 +86,54 @@ async function apiFetch(path, options = {}) {
   return response.json();
 }
 
+function stageLabel(status) {
+  if (status === "shortlisted") {
+    return "Qualified";
+  }
+  if (status === "manual_review") {
+    return "Manual review";
+  }
+  if (status === "screened_out") {
+    return "Screened out";
+  }
+  return "Open";
+}
+
+function stageClass(status) {
+  if (status === "shortlisted") {
+    return "funnel-pill funnel-pass";
+  }
+  if (status === "manual_review") {
+    return "funnel-pill funnel-review";
+  }
+  if (status === "screened_out") {
+    return "funnel-pill funnel-out";
+  }
+  return "funnel-pill";
+}
+
+function verdictLabel(aiDetection) {
+  const verdict = aiDetection?.verdict || "review";
+  if (verdict === "high_risk" || verdict === "likely_ai") {
+    return "High risk";
+  }
+  if (verdict === "grounded" || verdict === "likely_human") {
+    return "Grounded";
+  }
+  return "Review";
+}
+
+function verdictClass(aiDetection) {
+  const verdict = aiDetection?.verdict || "review";
+  if (verdict === "high_risk" || verdict === "likely_ai") {
+    return "ai-pill ai-high";
+  }
+  if (verdict === "grounded" || verdict === "likely_human") {
+    return "ai-pill ai-low";
+  }
+  return "ai-pill";
+}
+
 function renderJobDetails() {
   const job = currentJob();
   if (!job) {
@@ -98,7 +150,7 @@ function renderJobDetails() {
       </div>
       <div>
         <dt>Location</dt>
-        <dd>${escapeHtml(job.location)} · ${escapeHtml(job.mode)}</dd>
+        <dd>${escapeHtml(job.location)} &middot; ${escapeHtml(job.mode)}</dd>
       </div>
       <div>
         <dt>Experience floor</dt>
@@ -164,22 +216,11 @@ function renderSnapshot() {
     .join("");
 }
 
-function verdictClass(aiDetection) {
-  const verdict = aiDetection?.verdict || "mixed";
-  if (verdict === "likely_ai") {
-    return "ai-pill ai-high";
-  }
-  if (verdict === "likely_human") {
-    return "ai-pill ai-low";
-  }
-  return "ai-pill";
-}
-
 function renderLeaderboard() {
   if (!state.leaderboard.length) {
     elements.leaderboardBody.innerHTML = `
       <tr>
-        <td colspan="5">
+        <td colspan="6">
           <div class="empty-state">No ranked candidates yet. Seed the demo pool or refresh the current job.</div>
         </td>
       </tr>
@@ -199,12 +240,13 @@ function renderLeaderboard() {
             <strong>${escapeHtml(candidate.name)}</strong>
             <span>${escapeHtml(candidate.email)}</span>
           </td>
+          <td><span class="${stageClass(candidate.status)}">${escapeHtml(stageLabel(candidate.status))}</span></td>
           <td>${escapeHtml(candidate.location || "-")}</td>
           <td class="score-cell">
             <strong>${candidate.score.toFixed(2)}</strong>
-            <span>${formatPercent(candidate.score_breakdown.skill_match)}</span>
+            <span>Fit ${formatPercent(candidate.score_breakdown?.skill_match)}</span>
           </td>
-          <td><span class="${verdictClass(candidate.ai_detection)}">${escapeHtml(candidate.ai_detection.verdict)}</span></td>
+          <td><span class="${verdictClass(candidate.ai_detection)}">${escapeHtml(verdictLabel(candidate.ai_detection))}</span></td>
         </tr>
       `,
     )
@@ -217,26 +259,65 @@ function renderLeaderboard() {
   });
 }
 
-function renderDetectionPanel(result) {
+function renderAuthenticityPanel(result) {
   if (!result) {
-    elements.detectionPanel.innerHTML = '<p class="muted-copy">Run analysis to inspect the current text.</p>';
-    return;
+    return '<p class="muted-copy">Run analysis to inspect the current text.</p>';
   }
 
-  elements.detectionPanel.innerHTML = `
-    <h3>${escapeHtml(result.verdict)}</h3>
-    <p class="muted-copy">Combined score: ${Number(result.combined_score).toFixed(3)}</p>
+  const heuristics = result.heuristics || {};
+  return `
+    <h3>${escapeHtml(verdictLabel(result))}</h3>
+    <p class="muted-copy">Authenticity confidence: ${formatPercent(result.authenticity_signal)}</p>
     <div class="detection-grid">
       <article>
-        <span class="label">Heuristic</span>
-        <strong>${Number(result.heuristics.score).toFixed(3)}</strong>
-        <p class="muted-copy">${result.heuristics.generic_phrase_hits} generic phrase hits · ${result.heuristics.action_word_hits} action words</p>
+        <span class="label">Risk score</span>
+        <strong>${Number(result.combined_score).toFixed(3)}</strong>
+        <p class="muted-copy">${heuristics.unsupported_claims || 0} unsupported claims &middot; ${heuristics.generic_phrase_hits || 0} generic phrases</p>
       </article>
       <article>
-        <span class="label">GPT-2</span>
-        <strong>${result.gpt2.available ? Number(result.gpt2.score).toFixed(3) : "offline"}</strong>
-        <p class="muted-copy">${result.gpt2.available ? `Perplexity ${Number(result.gpt2.perplexity).toFixed(2)}` : escapeHtml(result.gpt2.reason)}</p>
+        <span class="label">Grounded evidence</span>
+        <strong>${heuristics.evidence_hits || 0}</strong>
+        <p class="muted-copy">${heuristics.action_word_hits || 0} action words &middot; ${heuristics.concrete_hint_hits || 0} concrete details</p>
       </article>
+    </div>
+    <p class="muted-copy detector-note">Local heuristics only. GPT-2 stayed disabled after evaluation feedback.</p>
+  `;
+}
+
+function renderDetectionPanel(result) {
+  elements.detectionPanel.innerHTML = renderAuthenticityPanel(result);
+}
+
+function renderFeatureList(features) {
+  return Object.entries(features || {})
+    .map(
+      ([metric, value]) => `
+        <li>
+          <strong>${escapeHtml(metric.replaceAll("_", " "))}</strong>
+          <small>${formatPercent(value)}</small>
+        </li>
+      `,
+    )
+    .join("");
+}
+
+function renderCompetencyGrid(summary) {
+  if (!summary || !Object.keys(summary).length) {
+    return "";
+  }
+
+  return `
+    <div class="competency-grid">
+      ${Object.entries(summary)
+        .map(
+          ([metric, value]) => `
+            <article>
+              <span>${escapeHtml(metric.replaceAll("_", " "))}</span>
+              <strong>${formatCompetency(value)}</strong>
+            </article>
+          `,
+        )
+        .join("")}
     </div>
   `;
 }
@@ -245,7 +326,7 @@ function renderCasefile() {
   const candidate = state.selectedCandidate;
   if (!candidate) {
     elements.casefilePanel.innerHTML =
-      '<p class="muted-copy">Choose a ranked candidate to inspect parsed resume data, feature scores, and current AI signal.</p>';
+      '<p class="muted-copy">Choose a ranked candidate to inspect parsed resume data, funnel fit, and current authenticity signal.</p>';
     return;
   }
 
@@ -253,10 +334,12 @@ function renderCasefile() {
   const projects = resume.projects || [];
   const skills = resume.skills || [];
   const features = candidate.score_breakdown || {};
+  const evidenceExamples = resume.evidence_examples || [];
+  const funnelNotes = candidate.explanation || [];
 
   elements.casefilePanel.innerHTML = `
     <h3 class="casefile-name">${escapeHtml(candidate.name)}</h3>
-    <p class="identity-line">${escapeHtml(candidate.email)} · ${escapeHtml(candidate.location || "Unknown location")}</p>
+    <p class="identity-line">${escapeHtml(candidate.email)} &middot; ${escapeHtml(candidate.location || "Unknown location")}</p>
 
     <div class="metric-grid">
       <article>
@@ -268,32 +351,38 @@ function renderCasefile() {
         <strong>${candidate.score.toFixed(2)}</strong>
       </article>
       <article>
-        <span>Experience</span>
-        <strong>${escapeHtml(resume.experience_years || 0)} yrs</strong>
+        <span>Funnel stage</span>
+        <strong>${escapeHtml(stageLabel(candidate.status))}</strong>
       </article>
       <article>
-        <span>AI verdict</span>
-        <strong>${escapeHtml(candidate.ai_detection.verdict)}</strong>
+        <span>Authenticity</span>
+        <strong>${escapeHtml(verdictLabel(candidate.ai_detection))}</strong>
       </article>
     </div>
 
     <section class="stack">
+      <span class="label">Summary</span>
       <p>${escapeHtml(resume.summary || "No summary available.")}</p>
+    </section>
+
+    <section class="stack">
+      <span class="label">Funnel notes</span>
+      <ul class="feature-list">
+        ${funnelNotes.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}
+      </ul>
     </section>
 
     <section class="stack">
       <span class="label">Feature scores</span>
       <ul class="feature-list">
-        ${Object.entries(features)
-          .map(
-            ([metric, value]) => `
-              <li>
-                <strong>${escapeHtml(metric.replaceAll("_", " "))}</strong>
-                <small>${formatPercent(value)}</small>
-              </li>
-            `,
-          )
-          .join("")}
+        ${renderFeatureList(features)}
+      </ul>
+    </section>
+
+    <section class="stack">
+      <span class="label">Evidence highlights</span>
+      <ul class="skill-lines">
+        ${evidenceExamples.map((line) => `<li>${escapeHtml(line)}</li>`).join("") || "<li>No evidence extracted.</li>"}
       </ul>
     </section>
 
@@ -313,6 +402,21 @@ function renderCasefile() {
   `;
 }
 
+function renderTranscriptItem(item) {
+  const competencyLine = Object.entries(item.competencies || {})
+    .map(([name, value]) => `${name.replaceAll("_", " ")} ${formatCompetency(value)}`)
+    .join(" | ");
+  return `
+    <li>
+      <strong>Round ${item.round} | Q${item.question_index + 1}</strong>
+      <p class="muted-copy">${escapeHtml(item.question)}</p>
+      <p>${escapeHtml(item.answer)}</p>
+      <small class="muted-copy">Overall ${Number(item.score).toFixed(2)}</small>
+      <div class="transcript-metrics">${escapeHtml(competencyLine)}</div>
+    </li>
+  `;
+}
+
 function renderInterview() {
   const session = state.interviewSession;
   const candidate = state.selectedCandidate;
@@ -327,41 +431,36 @@ function renderInterview() {
       <p class="muted-copy">Ready to start the two-round flow for ${escapeHtml(candidate.name)}.</p>
       <div class="question-block">
         <h3>No active session</h3>
-        <p class="muted-copy">Use “Start with selected” to open round one and store the transcript in SQLite.</p>
+        <p class="muted-copy">Use "Start with selected" to open round one and store competency evidence in SQLite.</p>
       </div>
     `;
     return;
   }
 
-  const transcriptHtml = (session.transcript || [])
-    .map(
-      (item) => `
-        <li>
-          <strong>Round ${item.round} · Q${item.question_index + 1}</strong>
-          <p class="muted-copy">${escapeHtml(item.question)}</p>
-          <p>${escapeHtml(item.answer)}</p>
-          <small class="muted-copy">Score ${Number(item.score).toFixed(2)}</small>
-        </li>
-      `,
-    )
-    .join("");
+  const transcriptHtml = (session.transcript || []).map(renderTranscriptItem).join("");
+  const competencySummary = renderCompetencyGrid(session.competency_summary);
 
   if (session.status === "completed") {
     elements.interviewPanel.innerHTML = `
       <div class="question-block">
         <h3>${escapeHtml(session.decision)}</h3>
         <p class="muted-copy">Final average: ${Number(session.final_average || 0).toFixed(2)}</p>
+        <p class="muted-copy">${escapeHtml(session.decision_rationale || "")}</p>
       </div>
+      ${competencySummary}
       <ul class="transcript-list">${transcriptHtml}</ul>
     `;
     return;
   }
 
+  const roundAverage = session.round_summary?.average;
   elements.interviewPanel.innerHTML = `
     <div class="question-block">
       <h3>Round ${session.current_round}</h3>
       <p>${escapeHtml(session.next_question || "Next question unavailable.")}</p>
+      <p class="muted-copy">Current round average: ${roundAverage ? Number(roundAverage).toFixed(2) : "Not enough answers yet."}</p>
     </div>
+    ${competencySummary}
     <ul class="transcript-list">${transcriptHtml || "<li><p class='muted-copy'>No answers stored yet.</p></li>"}</ul>
   `;
 }
@@ -381,9 +480,7 @@ function selectCandidate(candidateId) {
     elements.detectionText.value = candidate.resume_text;
   }
 
-  if (candidate?.ai_detection) {
-    renderDetectionPanel(candidate.ai_detection);
-  }
+  renderDetectionPanel(candidate?.ai_detection || null);
 }
 
 async function loadJobs() {
@@ -460,7 +557,7 @@ async function seedDemoPool() {
 }
 
 async function refreshRanking() {
-  setStatus("Refreshing ranking for the current job.", "busy");
+  setStatus("Refreshing the funnel for the current job.", "busy");
   try {
     await apiFetch(`/jobs/${state.selectedJobId}/rank`, {
       method: "POST",
@@ -508,7 +605,7 @@ async function submitInterviewAnswer(event) {
     return;
   }
 
-  setStatus("Scoring answer and advancing the interview.", "busy");
+  setStatus("Scoring answer and updating competency signals.", "busy");
   try {
     state.interviewSession = await apiFetch(`/interviews/${state.interviewSession.session_id}/answer`, {
       method: "POST",
@@ -528,18 +625,18 @@ async function submitInterviewAnswer(event) {
 async function analyzeDetectionText() {
   const text = elements.detectionText.value.trim();
   if (!text) {
-    setStatus("Paste or load text before running detection.", "error");
+    setStatus("Paste or load text before running review.", "error");
     return;
   }
 
-  setStatus("Running heuristic and local GPT-2 checks.", "busy");
+  setStatus("Reviewing grounded evidence and unsupported claims.", "busy");
   try {
     const result = await apiFetch("/detection/analyze", {
       method: "POST",
       body: { text },
     });
     renderDetectionPanel(result);
-    setStatus("Detection signal updated.", "success");
+    setStatus("Authenticity signal updated.", "success");
   } catch (error) {
     setStatus(error.message, "error");
   }

@@ -329,7 +329,7 @@ textarea:focus {
 .leaderboard-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 640px;
+  min-width: 760px;
 }
 
 .leaderboard-table th,
@@ -392,6 +392,33 @@ textarea:focus {
   background: rgba(255, 251, 243, 0.72);
 }
 
+.funnel-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 0.82rem;
+  background: rgba(255, 251, 243, 0.72);
+  color: var(--muted);
+}
+
+.funnel-pill.funnel-pass {
+  border-color: rgba(47, 106, 68, 0.25);
+  color: var(--success);
+}
+
+.funnel-pill.funnel-review {
+  border-color: rgba(179, 86, 43, 0.25);
+  color: var(--accent);
+}
+
+.funnel-pill.funnel-out {
+  border-color: rgba(140, 60, 47, 0.25);
+  color: var(--danger);
+}
+
 .ai-pill.ai-high {
   border-color: rgba(140, 60, 47, 0.25);
   color: var(--danger);
@@ -444,6 +471,12 @@ textarea:focus {
 .feature-list li {
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
+}
+
+.transcript-metrics {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.82rem;
 }
 
 .answer-form {
@@ -540,6 +573,34 @@ textarea:focus {
   border-top: 1px solid var(--line);
 }
 
+.detector-note {
+  margin-top: 14px;
+}
+
+.competency-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.competency-grid article {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.competency-grid span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.competency-grid strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 1.2rem;
+}
+
 .empty-state {
   padding: 26px 0 8px;
   color: var(--muted);
@@ -590,11 +651,12 @@ textarea:focus {
   }
 
   .metric-grid,
-  .detection-grid {
+  .detection-grid,
+  .competency-grid {
     grid-template-columns: 1fr;
   }
 
   .leaderboard-table {
-    min-width: 560px;
+    min-width: 680px;
   }
 }

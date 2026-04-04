@@ -83,10 +83,11 @@ class AIDetector:
     def analyze(self, text: str) -> dict[str, Any]:
         heuristic = self._heuristic_score(text)
         combined_score = heuristic["score"]
-        verdict = "likely_ai" if combined_score >= 0.65 else "mixed" if combined_score >= 0.40 else "likely_human"
+        verdict = "high_risk" if combined_score >= 0.65 else "review" if combined_score >= 0.40 else "grounded"
         return {
             "verdict": verdict,
             "combined_score": combined_score,
+            "authenticity_signal": round(max(0.0, 1.0 - combined_score), 3),
             "heuristics": heuristic,
             "gpt2": {
                 "available": False,
@@ -156,5 +157,6 @@ class AIDetector:
             "sentence_uniformity": round(sentence_uniformity, 3),
             "action_word_hits": action_hits,
             "concrete_hint_hits": concrete_hits,
+            "evidence_hits": action_hits + concrete_hits,
             "first_person_hits": first_person_hits,
         }

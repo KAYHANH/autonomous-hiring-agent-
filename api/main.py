@@ -67,6 +67,7 @@ def refresh_ranking(job_id: str) -> list[dict[str, Any]]:
             score_breakdown=item["features"],
             explanation=item["explanation"],
             ai_detection=item["ai_detection"],
+            status=item["status"],
         )
         item["rank"] = rank_position
     return ranked
@@ -172,6 +173,7 @@ def rank_job(job_id: str, request: RankRequest) -> dict[str, Any]:
 
 @app.get("/jobs/{job_id}/leaderboard")
 def leaderboard(job_id: str, limit: int = 20) -> dict[str, Any]:
+    get_job_or_404(job_id)
     applications = store.list_applications(job_id)
     ordered = sorted(applications, key=lambda item: (item["rank_position"] or 999999, -item["score"]))
     return {"job_id": job_id, "results": ordered[:limit], "total_candidates": len(ordered)}
@@ -183,6 +185,11 @@ def start_interview(request: InterviewStartRequest) -> dict[str, Any]:
     candidate = store.get_candidate(request.candidate_id)
     if not candidate:
         raise HTTPException(status_code=404, detail=f"Candidate '{request.candidate_id}' not found.")
+    if not store.candidate_has_application(request.job_id, request.candidate_id):
+        raise HTTPException(
+            status_code=404,
+            detail=f"Application for candidate '{request.candidate_id}' under job '{request.job_id}' not found.",
+        )
     return interview_engine.start_session(job=job, candidate=candidate)
 
 

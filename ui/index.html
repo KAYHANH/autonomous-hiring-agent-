@@ -14,7 +14,7 @@
           <p class="eyebrow">Autonomous Hiring Agent</p>
           <h1>Hiring Desk</h1>
           <p class="mast-summary">
-            Seed a local candidate pool, inspect the shortlist, run two interview rounds, and push feedback back into the weights.
+            Seed a local candidate pool, inspect the funnel, run competency interviews, and push recruiter feedback back into the weights.
           </p>
         </div>
         <div class="mast-actions">
@@ -100,7 +100,7 @@
                 <p class="label">Primary workspace</p>
                 <h2>Top shortlist</h2>
               </div>
-              <p class="pane-note">The table stays dense on purpose: rank, score, fit, and AI risk in one scan.</p>
+              <p class="pane-note">The table stays dense on purpose: rank, stage, fit, and authenticity risk in one scan.</p>
             </div>
 
             <div class="table-wrap">
@@ -109,9 +109,10 @@
                   <tr>
                     <th>Rank</th>
                     <th>Candidate</th>
+                    <th>Stage</th>
                     <th>Location</th>
                     <th>Score</th>
-                    <th>AI signal</th>
+                    <th>Authenticity</th>
                   </tr>
                 </thead>
                 <tbody id="leaderboardBody"></tbody>
@@ -149,10 +150,10 @@
             <section class="pane detection-pane">
               <div class="pane-header">
                 <div>
-                  <p class="label">Detection lab</p>
-                  <h2>AI writing check</h2>
+                  <p class="label">Authenticity lab</p>
+                  <h2>Resume signal review</h2>
                 </div>
-                <button class="secondary-button" id="detectButton" type="button">Analyze text</button>
+                <button class="secondary-button" id="detectButton" type="button">Review text</button>
               </div>
 
               <label class="field">
@@ -160,7 +161,7 @@
                 <textarea
                   id="detectionText"
                   rows="7"
-                  placeholder="Paste resume summary text to inspect the heuristic and GPT-2 signals."
+                  placeholder="Paste resume summary text to inspect grounded details, unsupported claims, and authenticity risk."
                 ></textarea>
               </label>
 
@@ -184,7 +185,7 @@
           </div>
 
           <div id="casefilePanel" class="casefile-panel">
-            <p class="muted-copy">Choose a ranked candidate to inspect parsed resume data, feature scores, and current AI signal.</p>
+            <p class="muted-copy">Choose a ranked candidate to inspect parsed resume data, funnel fit, and current authenticity signal.</p>
           </div>
         </aside>
       </section>

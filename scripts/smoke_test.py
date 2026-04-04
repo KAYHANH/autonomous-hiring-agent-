@@ -40,6 +40,8 @@ def main() -> None:
                 "bootstrap": bootstrap_result,
                 "interview_status": current["status"],
                 "interview_decision": current.get("decision"),
+                "interview_final_average": current.get("final_average"),
+                "interview_competencies": current.get("competency_summary"),
                 "learning": learning_result,
             },
             indent=2,
@@ -49,4 +51,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

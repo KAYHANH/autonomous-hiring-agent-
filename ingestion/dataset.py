@@ -43,6 +43,13 @@ class DemoDatasetBuilder:
 
             skills = self._select_skills(rng, job["skills"], all_skills, strength)
             experience_years = self._experience_for_strength(rng, strength, job.get("min_experience_years", 0))
+            experience_highlights = self._build_experience_highlights(
+                rng,
+                job=job,
+                skills=skills,
+                experience_years=experience_years,
+                strength=strength,
+            )
             projects = self._build_projects(rng, skills)
             resume_text = self._build_resume_text(
                 name=name,
@@ -52,12 +59,13 @@ class DemoDatasetBuilder:
                 education=education,
                 experience_years=experience_years,
                 skills=skills,
+                experience_highlights=experience_highlights,
                 projects=projects,
                 summary=summary,
                 job=job,
             )
 
-            candidate_id = f"cand-{index + 1:04d}"
+            candidate_id = f"{job['id']}__cand-{index + 1:04d}"
             resume_path = resume_dir / f"{candidate_id}.pdf"
             self._write_simple_pdf(resume_text, resume_path)
 
@@ -71,6 +79,9 @@ class DemoDatasetBuilder:
                     "resume_path": str(resume_path),
                     "resume_text": resume_text,
                     "metadata": {
+                        "job_id": job["id"],
+                        "target_role": job["title"],
+                        "profile_id": f"cand-{index + 1:04d}",
                         "strength": strength,
                         "summary_style": "ai-ish" if summary_is_ai else "human-ish",
                         "seed": seed,
@@ -118,6 +129,37 @@ class DemoDatasetBuilder:
             projects.append(template.format(skill_a=skill_a, skill_b=skill_b))
         return projects
 
+    def _build_experience_highlights(
+        self,
+        rng: random.Random,
+        *,
+        job: dict[str, Any],
+        skills: list[str],
+        experience_years: float,
+        strength: str,
+    ) -> list[str]:
+        primary_skill = skills[0]
+        secondary_skill = skills[1] if len(skills) > 1 else job["skills"][0]
+        impact = {
+            "strong": rng.randint(24, 48),
+            "average": rng.randint(12, 28),
+            "weak": rng.randint(4, 14),
+        }[strength]
+        quality = {
+            "strong": "owned fixes end to end",
+            "average": "shipped working improvements",
+            "weak": "contributed to smaller tasks",
+        }[strength]
+        return [
+            (
+                f"Used {primary_skill} and {secondary_skill} across {experience_years:.1f} years of internship-style work "
+                f"and {quality}."
+            ),
+            (
+                f"Improved recruiter workflow speed by about {impact}% while debugging resume parsing, API, or reporting issues."
+            ),
+        ]
+
     def _build_resume_text(
         self,
         *,
@@ -128,6 +170,7 @@ class DemoDatasetBuilder:
         education: str,
         experience_years: float,
         skills: list[str],
+        experience_highlights: list[str],
         projects: list[str],
         summary: str,
         job: dict[str, Any],
@@ -141,8 +184,14 @@ class DemoDatasetBuilder:
             f"Experience: {experience_years} years",
             f"Education: {education}",
             f"Skills: {', '.join(skills)}",
-            "Projects:",
+            "Experience Highlights:",
         ]
+        lines.extend(f"- {highlight}" for highlight in experience_highlights)
+        lines.extend(
+            [
+            "Projects:",
+            ]
+        )
         lines.extend(f"- {project}" for project in projects)
         lines.extend(["Summary:", summary])
         return "\n".join(lines)
@@ -193,4 +242,3 @@ class DemoDatasetBuilder:
             ).encode("latin-1")
         )
         path.write_bytes(pdf)
-
