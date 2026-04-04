@@ -1,0 +1,25 @@
+[
+  {
+    "id": "python-backend-intern",
+    "title": "Python Backend Intern",
+    "company": "Mock Internshala",
+    "location": "Bengaluru",
+    "mode": "Hybrid",
+    "stipend": "15000/month",
+    "min_experience_years": 1,
+    "skills": ["Python", "FastAPI", "SQL", "Git", "REST APIs"],
+    "description": "Build backend services, work with SQLite, and support lightweight automation workflows."
+  },
+  {
+    "id": "data-analyst-trainee",
+    "title": "Data Analyst Trainee",
+    "company": "Mock Internshala",
+    "location": "Remote",
+    "mode": "Remote",
+    "stipend": "12000/month",
+    "min_experience_years": 0,
+    "skills": ["Python", "Pandas", "SQL", "Excel", "Visualization"],
+    "description": "Analyze candidate funnel metrics, clean structured data, and communicate findings to recruiters."
+  }
+]
+

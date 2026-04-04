@@ -1,0 +1,44 @@
+{
+  "first_names": [
+    "Aarav", "Isha", "Neha", "Kabir", "Sana", "Rahul", "Ananya", "Dev", "Fatima", "Vikram",
+    "Aditi", "Rohan", "Zoya", "Manav", "Nisha", "Karan", "Meera", "Arjun", "Priya", "Tara"
+  ],
+  "last_names": [
+    "Mehta", "Sharma", "Patel", "Reddy", "Khan", "Gupta", "Nair", "Iyer", "Verma", "Joshi",
+    "Kapoor", "Bose", "Rao", "Mishra", "Singh", "Das", "Pillai", "Malik", "Yadav", "Chopra"
+  ],
+  "locations": ["Bengaluru", "Hyderabad", "Pune", "Chennai", "Delhi", "Remote", "Mumbai", "Kolkata"],
+  "education": [
+    "B.Tech in Computer Science",
+    "B.E. in Information Technology",
+    "B.Sc in Computer Science",
+    "MCA",
+    "B.Tech in Electronics"
+  ],
+  "skill_clusters": {
+    "backend": ["Python", "FastAPI", "Django", "SQL", "REST APIs", "Git", "Docker", "SQLite", "PostgreSQL"],
+    "data": ["Python", "Pandas", "NumPy", "SQL", "Excel", "Visualization", "Statistics"],
+    "frontend": ["JavaScript", "React", "HTML", "CSS", "TypeScript"],
+    "devops": ["Docker", "Linux", "CI/CD", "AWS", "Monitoring"]
+  },
+  "human_summaries": [
+    "I enjoy shipping simple backend tools and I usually learn by building projects end to end with small teams.",
+    "Most of my recent work has been practical internship style projects where I built APIs, wrote SQL, and debugged issues quickly.",
+    "I like working on products that reduce manual effort, and I am comfortable taking a rough idea and turning it into a working demo.",
+    "My strength is combining clean Python code with clear communication, especially when I need to explain tradeoffs or unblock others."
+  ],
+  "ai_summaries": [
+    "I am a highly motivated and results-driven individual with a proven ability to leverage cross-functional collaboration and deliver scalable impact across dynamic environments.",
+    "I consistently demonstrate a passion for excellence, innovation, and continuous improvement while aligning strategic objectives with measurable outcomes.",
+    "My profile reflects a strong blend of adaptability, synergy, and stakeholder-centric execution that enables high-value contributions in fast-paced ecosystems.",
+    "I bring a proactive mindset, exceptional problem-solving orientation, and an unwavering commitment to best-in-class deliverables and organizational growth."
+  ],
+  "project_templates": [
+    "Built a candidate ranking dashboard using {skill_a} and {skill_b}.",
+    "Created a resume ingestion workflow that parsed PDF resumes and stored results in SQLite.",
+    "Developed a job matching API with {skill_a}, automated scoring, and recruiter-facing reports.",
+    "Implemented a shortlisting workflow that reduced manual review time for internship applications.",
+    "Built a lightweight analytics notebook to track interview funnel conversion and candidate quality."
+  ]
+}
+

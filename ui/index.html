@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hiring Desk</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="atmosphere" aria-hidden="true"></div>
+    <main class="app-shell">
+      <header class="masthead reveal">
+        <div class="mast-copy">
+          <p class="eyebrow">Autonomous Hiring Agent</p>
+          <h1>Hiring Desk</h1>
+          <p class="mast-summary">
+            Seed a local candidate pool, inspect the shortlist, run two interview rounds, and push feedback back into the weights.
+          </p>
+        </div>
+        <div class="mast-actions">
+          <a class="ghost-link" href="/docs" target="_blank" rel="noreferrer">Open API docs</a>
+          <button class="secondary-button" id="loadCurrentButton" type="button">Load current data</button>
+        </div>
+      </header>
+
+      <div class="status-strip reveal" id="statusStrip" aria-live="polite">
+        Ready.
+      </div>
+
+      <section class="app-grid reveal">
+        <aside class="rail">
+          <section class="rail-section">
+            <div class="section-heading">
+              <p class="label">Control rail</p>
+              <h2>Dataset</h2>
+            </div>
+
+            <label class="field">
+              <span>Job</span>
+              <select id="jobSelect"></select>
+            </label>
+
+            <label class="field">
+              <span>Candidate pool</span>
+              <select id="seedCount">
+                <option value="100">100</option>
+                <option value="500">500</option>
+                <option value="1000" selected>1000</option>
+              </select>
+            </label>
+
+            <div class="button-row">
+              <button class="primary-button" id="seedButton" type="button">Seed demo pool</button>
+              <button class="secondary-button" id="rankButton" type="button">Refresh ranking</button>
+            </div>
+          </section>
+
+          <section class="rail-section" id="jobDetailPanel">
+            <div class="section-heading">
+              <p class="label">Current role</p>
+              <h2>Job brief</h2>
+            </div>
+            <div id="jobDetailContent" class="muted-copy">Loading job data.</div>
+          </section>
+
+          <section class="rail-section">
+            <div class="section-heading">
+              <p class="label">Model memory</p>
+              <h2>Scoring weights</h2>
+            </div>
+            <div id="weightsPanel" class="weights-panel"></div>
+          </section>
+
+          <section class="rail-section">
+            <div class="section-heading">
+              <p class="label">Snapshot</p>
+              <h2>Current run</h2>
+            </div>
+            <dl class="mini-stats" id="snapshotStats">
+              <div>
+                <dt>Pool</dt>
+                <dd>-</dd>
+              </div>
+              <div>
+                <dt>Top score</dt>
+                <dd>-</dd>
+              </div>
+              <div>
+                <dt>Selection</dt>
+                <dd>-</dd>
+              </div>
+            </dl>
+          </section>
+        </aside>
+
+        <section class="workspace">
+          <section class="pane leaderboard-pane">
+            <div class="pane-header">
+              <div>
+                <p class="label">Primary workspace</p>
+                <h2>Top shortlist</h2>
+              </div>
+              <p class="pane-note">The table stays dense on purpose: rank, score, fit, and AI risk in one scan.</p>
+            </div>
+
+            <div class="table-wrap">
+              <table class="leaderboard-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Candidate</th>
+                    <th>Location</th>
+                    <th>Score</th>
+                    <th>AI signal</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="workspace-lower">
+            <section class="pane interview-pane">
+              <div class="pane-header">
+                <div>
+                  <p class="label">Interview console</p>
+                  <h2>Two-round flow</h2>
+                </div>
+                <button class="secondary-button" id="startInterviewButton" type="button">Start with selected</button>
+              </div>
+
+              <div id="interviewPanel" class="interview-panel">
+                <p class="muted-copy">Select a candidate to open the interview flow.</p>
+              </div>
+
+              <form class="answer-form" id="answerForm">
+                <label class="field">
+                  <span>Answer</span>
+                  <textarea
+                    id="interviewAnswer"
+                    rows="4"
+                    placeholder="Type the candidate response here."
+                  ></textarea>
+                </label>
+                <button class="primary-button" id="submitAnswerButton" type="submit">Submit answer</button>
+              </form>
+            </section>
+
+            <section class="pane detection-pane">
+              <div class="pane-header">
+                <div>
+                  <p class="label">Detection lab</p>
+                  <h2>AI writing check</h2>
+                </div>
+                <button class="secondary-button" id="detectButton" type="button">Analyze text</button>
+              </div>
+
+              <label class="field">
+                <span>Summary or answer text</span>
+                <textarea
+                  id="detectionText"
+                  rows="7"
+                  placeholder="Paste resume summary text to inspect the heuristic and GPT-2 signals."
+                ></textarea>
+              </label>
+
+              <div id="detectionPanel" class="detection-panel">
+                <p class="muted-copy">The current candidate summary will appear here when you select a row.</p>
+              </div>
+            </section>
+          </section>
+        </section>
+
+        <aside class="casefile pane">
+          <div class="pane-header casefile-header">
+            <div>
+              <p class="label">Secondary context</p>
+              <h2>Candidate casefile</h2>
+            </div>
+            <div class="button-row compact">
+              <button class="secondary-button" id="hireButton" type="button">Mark hired</button>
+              <button class="secondary-button" id="rejectButton" type="button">Mark reject</button>
+            </div>
+          </div>
+
+          <div id="casefilePanel" class="casefile-panel">
+            <p class="muted-copy">Choose a ranked candidate to inspect parsed resume data, feature scores, and current AI signal.</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

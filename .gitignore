@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+vendor/
+memory/hiring_agent.db
+data/generated/local_gpt2/
+data/generated/resumes/
+server.out.log
+server.err.log
