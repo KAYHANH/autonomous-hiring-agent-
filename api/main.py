@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from api.schemas import (
@@ -44,6 +44,13 @@ internshala.seed_jobs(store)
 
 app = FastAPI(title="Autonomous Hiring Agent Prototype", version="0.1.0")
 app.mount("/static", StaticFiles(directory=UI_DIR), name="static")
+
+
+def render_ui() -> str:
+    asset_files = [UI_DIR / "index.html", UI_DIR / "styles.css", UI_DIR / "app.js"]
+    asset_version = str(int(max(path.stat().st_mtime for path in asset_files)))
+    html = (UI_DIR / "index.html").read_text(encoding="utf-8")
+    return html.replace("__ASSET_VERSION__", asset_version)
 
 
 def get_job_or_404(job_id: str) -> dict[str, Any]:
@@ -94,8 +101,11 @@ def bootstrap_demo_data(job_id: str, candidate_count: int, seed: int) -> dict[st
 
 
 @app.get("/")
-def root() -> FileResponse:
-    return FileResponse(UI_DIR / "index.html")
+def root() -> HTMLResponse:
+    return HTMLResponse(
+        content=render_ui(),
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
+    )
 
 
 @app.get("/api/info")
