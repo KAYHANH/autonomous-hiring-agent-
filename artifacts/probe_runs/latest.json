@@ -1,0 +1,41 @@
+{
+  "run_id": "281f10ae-11be-4877-8f5c-2d0b20563281",
+  "timestamp": "2026-04-06T17:15:48Z",
+  "environment": {
+    "platform": "Windows-10-10.0.26200-SP0",
+    "python_version": "3.11.9",
+    "cwd": "C:\\Users\\Asus\\Downloads\\autonomous-hiring-agent"
+  },
+  "browser_mode": "cdp_attach",
+  "session_mode": "automated_attached_context",
+  "source_of_authentication": "user-controlled browser session",
+  "redaction_applied": true,
+  "screenshots_taken": false,
+  "target_routes": [
+    "https://internshala.com/student/dashboard"
+  ],
+  "public_probe_summary": {
+    "public_jobs_page_reachable": true,
+    "public_job_card_count": 50,
+    "robots_disallows_student": true
+  },
+  "attachment": {
+    "attached": false,
+    "cdp_base_url": "http://127.0.0.1:9222",
+    "browser_version": null,
+    "target_origin": null,
+    "selected_target_title": null,
+    "selected_target_url": null,
+    "failure_stage": "discover_cdp",
+    "error": "HTTPConnectionPool(host='127.0.0.1', port=[redacted-id]): Max retries exceeded with url: /json/version (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x0000027F1953D550>: Failed to establish a new connection: [W"
+  },
+  "route_observations": [],
+  "limitations_observed": [
+    "The authenticated browser session could not be attached, so only route-level availability was tested.",
+    "No applicant-level DOM or network state could be validated in this run."
+  ],
+  "confidence_level": "high",
+  "notes": [
+    "Launch Chrome or Edge with --remote-debugging-port=9222 on a profile you control, then rerun the probe."
+  ]
+}

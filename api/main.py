@@ -117,6 +117,7 @@ def api_info() -> dict[str, Any]:
         "useful_endpoints": [
             "/health",
             "/live/internshala/probe",
+            "/live/internshala/browser-session-probe",
             "/live/internshala/jobs",
             "/mock/internshala/jobs",
             "/demo/bootstrap",
@@ -159,6 +160,36 @@ def probe_live_internshala() -> dict[str, Any]:
         return live_internshala.probe_access()
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Live Internshala probe failed: {exc}") from exc
+
+
+@app.get("/live/internshala/browser-session-probe")
+def probe_live_internshala_browser_session(
+    browser_mode: str = "cdp_attach",
+    cdp_base_url: str = "http://127.0.0.1:9222",
+    target_url: str | None = "https://internshala.com/student/dashboard",
+    capture_seconds: float = 8.0,
+    max_responses: int = 15,
+    existing_tab_only: bool = False,
+    profile_dir: str = ".playwright-probe-profile",
+    headless: bool = False,
+    pause_for_login: bool = False,
+    browser_channel: str = "chrome",
+) -> dict[str, Any]:
+    try:
+        return live_internshala.probe_browser_session(
+            browser_mode=browser_mode,
+            cdp_base_url=cdp_base_url,
+            target_url=target_url,
+            capture_seconds=capture_seconds,
+            max_responses=max_responses,
+            existing_tab_only=existing_tab_only,
+            profile_dir=profile_dir,
+            headless=headless,
+            pause_for_login=pause_for_login,
+            browser_channel=browser_channel or None,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Browser-session Internshala probe failed: {exc}") from exc
 
 
 @app.post("/demo/bootstrap")

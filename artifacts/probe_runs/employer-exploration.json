@@ -1,0 +1,74 @@
+{
+  "run_id": "1d511f67-7656-4565-9b2c-c7f12a10deb4",
+  "timestamp": "2026-04-06T17:42:02Z",
+  "environment": {
+    "platform": "Windows-10-10.0.26200-SP0",
+    "python_version": "3.11.9",
+    "cwd": "C:\\Users\\Asus\\Downloads\\autonomous-hiring-agent"
+  },
+  "browser_mode": "persistent_context",
+  "session_mode": "automated_attached_context",
+  "source_of_authentication": "user-controlled browser session",
+  "redaction_applied": true,
+  "screenshots_taken": false,
+  "target_routes": [
+    "https://internshala.com/"
+  ],
+  "public_probe_summary": {
+    "public_jobs_page_reachable": true,
+    "public_job_card_count": 50,
+    "robots_disallows_student": true
+  },
+  "attachment": {
+    "attached": false,
+    "cdp_base_url": null,
+    "browser_version": "146.0.7680.178",
+    "target_origin": "persistent_context",
+    "selected_target_title": "Internships | Jobs | Trainings & Placement Courses | Post a Job",
+    "selected_target_url": "https://internshala.com/",
+    "failure_stage": "capture",
+    "error": "Page.wait_for_timeout: Target page, context or browser has been closed"
+  },
+  "route_observations": [
+    {
+      "target_route": "https://internshala.com/",
+      "navigation_result": "capture_failed",
+      "page_title": null,
+      "url_after_navigation": null,
+      "visible_sections": [],
+      "visible_entity_types": [],
+      "visible_fields_present": {
+        "name": false,
+        "email": false,
+        "phone": false,
+        "cover_letter": false,
+        "resume_text": false,
+        "candidate_id": false
+      },
+      "counts_only_observations": [],
+      "redaction_applied": true,
+      "screenshots_taken": false,
+      "limitations_observed": [
+        "Persistent browser launched but page-state capture failed before evidence was assembled."
+      ],
+      "confidence_level": "medium",
+      "notes": [
+        "Inspect the browser session manually to confirm whether the route rendered anything useful."
+      ],
+      "network_summary": {
+        "captured_response_count": 0,
+        "classification_counts": {},
+        "matched_requests": []
+      }
+    }
+  ],
+  "limitations_observed": [
+    "Persistent browser launched but page-state capture failed before evidence was assembled.",
+    "This run did not confirm employer-side applicant PII in the inspected browser surface."
+  ],
+  "confidence_level": "medium",
+  "notes": [
+    "The authenticated probe records visibility evidence and redacted network summaries only.",
+    "Use the dedicated persistent browser profile for repeatable reruns of the same employer routes."
+  ]
+}

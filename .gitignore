@@ -8,3 +8,4 @@ data/generated/local_gpt2/
 data/generated/resumes/
 server.out.log
 server.err.log
+.playwright-probe-profile/

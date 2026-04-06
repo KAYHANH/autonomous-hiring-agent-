@@ -1,0 +1,100 @@
+{
+  "run_id": "12a6c5c8-f290-4944-8947-5e78f956fd29",
+  "timestamp": "2026-04-06T17:33:09Z",
+  "environment": {
+    "platform": "Windows-10-10.0.26200-SP0",
+    "python_version": "3.11.9",
+    "cwd": "C:\\Users\\Asus\\Downloads\\autonomous-hiring-agent"
+  },
+  "browser_mode": "persistent_context",
+  "session_mode": "automated_attached_context",
+  "source_of_authentication": "user-controlled browser session",
+  "redaction_applied": true,
+  "screenshots_taken": false,
+  "target_routes": [
+    "https://internshala.com/jobs/"
+  ],
+  "public_probe_summary": {
+    "public_jobs_page_reachable": true,
+    "public_job_card_count": 50,
+    "robots_disallows_student": true
+  },
+  "attachment": {
+    "attached": true,
+    "cdp_base_url": null,
+    "browser_version": "146.0.7680.178",
+    "target_origin": "persistent_context",
+    "selected_target_title": "Jobs: [redacted-id] Job Vacancies & Openings in India | Search Jobs Online",
+    "selected_target_url": "https://internshala.com/jobs/",
+    "failure_stage": null,
+    "error": null
+  },
+  "route_observations": [
+    {
+      "target_route": "https://internshala.com/jobs/",
+      "navigation_result": "public_listing",
+      "page_title": "Jobs: [redacted-id] Job Vacancies & Openings in India | Search Jobs Online",
+      "url_after_navigation": "https://internshala.com/jobs/",
+      "visible_sections": [
+        "public_job_listing"
+      ],
+      "visible_entity_types": [
+        "job_cards"
+      ],
+      "visible_fields_present": {
+        "name": false,
+        "email": false,
+        "phone": false,
+        "cover_letter": false,
+        "resume_text": false,
+        "candidate_id": false
+      },
+      "counts_only_observations": [],
+      "redaction_applied": true,
+      "screenshots_taken": false,
+      "limitations_observed": [
+        "This route is a public jobs listing surface, not a confirmed employer applicant surface."
+      ],
+      "confidence_level": "high",
+      "notes": [
+        "Captured 3 Internshala network responses during the probe window.",
+        "Route heuristics classified this page as public listing content before applicant-field inference."
+      ],
+      "network_summary": {
+        "captured_response_count": 3,
+        "classification_counts": {
+          "unknown": 3
+        },
+        "matched_requests": [
+          {
+            "url": "https://internshala.com/fresher-jobs_marketing_ajax/",
+            "resource_type": "xhr",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://internshala.com/job/get_search_criterias/",
+            "resource_type": "xhr",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://internshala.com/subscribe/subscriber_popup_display_count",
+            "resource_type": "xhr",
+            "status": 200,
+            "category": "unknown"
+          }
+        ]
+      }
+    }
+  ],
+  "limitations_observed": [
+    "This route is a public jobs listing surface, not a confirmed employer applicant surface.",
+    "This run did not confirm employer-side applicant PII in the inspected browser surface."
+  ],
+  "confidence_level": "high",
+  "notes": [
+    "The authenticated probe records visibility evidence and redacted network summaries only.",
+    "Use the dedicated persistent browser profile for repeatable reruns of the same employer routes."
+  ]
+}

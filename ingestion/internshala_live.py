@@ -1,11 +1,16 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin
 
 import requests
 from bs4 import BeautifulSoup
+
+from auth_probe.browser import ChromeBrowserController, PlaywrightPersistentBrowserController
+from auth_probe.probe import AuthenticatedAccessProbe
+from auth_probe.selectors import DEFAULT_PROBE_ROUTE
 
 
 class InternshalaLiveClient:
@@ -107,6 +112,48 @@ class InternshalaLiveClient:
                 "Posting to the login form without real credentials did not yield a usable session or a machine-readable failure response.",
             ],
         }
+
+    def probe_browser_session(
+        self,
+        *,
+        browser_mode: str = "cdp_attach",
+        cdp_base_url: str = "http://127.0.0.1:9222",
+        target_url: str | None = DEFAULT_PROBE_ROUTE,
+        capture_seconds: float = 8.0,
+        max_responses: int = 15,
+        existing_tab_only: bool = False,
+        public_probe_summary: dict[str, Any] | None = None,
+        profile_dir: str | Path = ".playwright-probe-profile",
+        headless: bool = False,
+        pause_for_login: bool = False,
+        browser_channel: str | None = "chrome",
+    ) -> dict[str, Any]:
+        if browser_mode == "persistent_context":
+            probe = AuthenticatedAccessProbe()
+            report = probe.run_persistent_context_probe(
+                browser_controller=PlaywrightPersistentBrowserController(
+                    user_data_dir=profile_dir,
+                    headless=headless,
+                    browser_channel=browser_channel,
+                ),
+                public_probe_summary=public_probe_summary,
+                target_route=target_url or DEFAULT_PROBE_ROUTE,
+                capture_seconds=capture_seconds,
+                max_responses=max_responses,
+                pause_for_login=pause_for_login,
+            )
+        else:
+            probe = AuthenticatedAccessProbe(
+                browser_controller=ChromeBrowserController(cdp_base_url=cdp_base_url.rstrip("/"))
+            )
+            report = probe.run_cdp_probe(
+                public_probe_summary=public_probe_summary,
+                target_route=target_url or DEFAULT_PROBE_ROUTE,
+                capture_seconds=capture_seconds,
+                max_responses=max_responses,
+                existing_tab_only=existing_tab_only,
+            )
+        return report.model_dump(mode="json")
 
     def _parse_job_card(self, card: Any) -> dict[str, Any]:
         title_node = card.select_one(".job-title-href")

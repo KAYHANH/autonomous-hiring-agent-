@@ -1,0 +1,235 @@
+{
+  "run_id": "a009e21e-6590-4524-b905-7a0376ab3097",
+  "timestamp": "2026-04-06T17:45:26Z",
+  "environment": {
+    "platform": "Windows-10-10.0.26200-SP0",
+    "python_version": "3.11.9",
+    "cwd": "C:\\Users\\Asus\\Downloads\\autonomous-hiring-agent"
+  },
+  "browser_mode": "persistent_context",
+  "session_mode": "automated_attached_context",
+  "source_of_authentication": "user-controlled browser session",
+  "redaction_applied": true,
+  "screenshots_taken": false,
+  "target_routes": [
+    "https://internshala.com/"
+  ],
+  "public_probe_summary": {
+    "public_jobs_page_reachable": true,
+    "public_job_card_count": 50,
+    "robots_disallows_student": true
+  },
+  "attachment": {
+    "attached": true,
+    "cdp_base_url": null,
+    "browser_version": "146.0.7680.178",
+    "target_origin": "persistent_context",
+    "selected_target_title": "Internships | Jobs | Trainings & Placement Courses | Post a Job",
+    "selected_target_url": "https://internshala.com/job/form",
+    "failure_stage": null,
+    "error": null
+  },
+  "route_observations": [
+    {
+      "target_route": "https://internshala.com/",
+      "navigation_result": "dashboard_shell",
+      "page_title": "Internships | Jobs | Trainings & Placement Courses | Post a Job",
+      "url_after_navigation": "https://internshala.com/job/form",
+      "visible_sections": [
+        "applications_tab",
+        "candidate_list",
+        "summary_counts"
+      ],
+      "visible_entity_types": [
+        "candidate_cards",
+        "detail_panels"
+      ],
+      "visible_fields_present": {
+        "name": false,
+        "email": false,
+        "phone": false,
+        "cover_letter": false,
+        "resume_text": true,
+        "candidate_id": false
+      },
+      "counts_only_observations": [],
+      "redaction_applied": true,
+      "screenshots_taken": false,
+      "limitations_observed": [
+        "The route did not render a confirmed applicant detail view in the controlled session."
+      ],
+      "confidence_level": "high",
+      "notes": [
+        "Captured 25 Internshala network responses during the probe window.",
+        "Observed 36 card/row-like DOM nodes in the rendered snapshot."
+      ],
+      "network_summary": {
+        "captured_response_count": 25,
+        "classification_counts": {
+          "unknown": 25
+        },
+        "matched_requests": [
+          {
+            "url": "https://internshala.com/chat_ws/get_unread_chat_message_count",
+            "resource_type": "xhr",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://internshala.com/misc/user_presence",
+            "resource_type": "xhr",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://internshala.com/internship/initiate_profile_title_change",
+            "resource_type": "xhr",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://internshala.com/internship/get_secondary_profile",
+            "resource_type": "xhr",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://www.google.com/rmkt/collect/[id]/",
+            "resource_type": "fetch",
+            "status": 302,
+            "category": "unknown"
+          },
+          {
+            "url": "https://www.google.com/rmkt/collect/[id]/",
+            "resource_type": "fetch",
+            "status": 302,
+            "category": "unknown"
+          },
+          {
+            "url": "https://www.google.com/rmkt/collect/[id]/",
+            "resource_type": "fetch",
+            "status": 302,
+            "category": "unknown"
+          },
+          {
+            "url": "https://www.google.com/ccm/collect",
+            "resource_type": "fetch",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://www.google.com/ccm/collect",
+            "resource_type": "fetch",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://www.google-analytics.com/j/collect",
+            "resource_type": "xhr",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://www.google.com/ccm/collect",
+            "resource_type": "fetch",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://www.google.com/ccm/collect",
+            "resource_type": "fetch",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://www.google.com/ccm/collect",
+            "resource_type": "fetch",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://analytics.google.com/g/collect",
+            "resource_type": "fetch",
+            "status": 204,
+            "category": "unknown"
+          },
+          {
+            "url": "https://www.google.co.in/rmkt/collect/[id]/",
+            "resource_type": "fetch",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://www.google.co.in/rmkt/collect/[id]/",
+            "resource_type": "fetch",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://www.google.co.in/rmkt/collect/[id]/",
+            "resource_type": "fetch",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://internshala.com/internship/initiate_profile_title_change",
+            "resource_type": "xhr",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://analytics.google.com/g/collect",
+            "resource_type": "fetch",
+            "status": 204,
+            "category": "unknown"
+          },
+          {
+            "url": "https://analytics.google.com/g/collect",
+            "resource_type": "fetch",
+            "status": 204,
+            "category": "unknown"
+          },
+          {
+            "url": "https://analytics.google.com/g/collect",
+            "resource_type": "fetch",
+            "status": 204,
+            "category": "unknown"
+          },
+          {
+            "url": "https://internshala.com/misc/user_presence",
+            "resource_type": "xhr",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://internshala.com/job/auto_save/",
+            "resource_type": "xhr",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://internshala.com/misc/user_presence",
+            "resource_type": "xhr",
+            "status": 200,
+            "category": "unknown"
+          },
+          {
+            "url": "https://internshala.com/misc/user_presence",
+            "resource_type": "xhr",
+            "status": 200,
+            "category": "unknown"
+          }
+        ]
+      }
+    }
+  ],
+  "limitations_observed": [
+    "The route did not render a confirmed applicant detail view in the controlled session.",
+    "This run did not confirm employer-side applicant PII in the inspected browser surface."
+  ],
+  "confidence_level": "high",
+  "notes": [
+    "The authenticated probe records visibility evidence and redacted network summaries only.",
+    "Use the dedicated persistent browser profile for repeatable reruns of the same employer routes."
+  ]
+}

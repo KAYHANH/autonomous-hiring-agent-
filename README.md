@@ -1,6 +1,6 @@
 # Autonomous Hiring Agent Prototype
 
-Minimal local prototype of an autonomous hiring agent built with FastAPI, SQLite, `pdfplumber`, a funnel-style scorer, a stateful 2-round competency interview flow, a real Internshala access probe, and a heuristic authenticity reviewer that prefers evidence and consistency over perplexity tricks.
+Minimal local prototype of an autonomous hiring agent built with FastAPI, SQLite, `pdfplumber`, a funnel-style scorer, a stateful 2-round competency interview flow, a real Internshala access probe, an isolated authenticated browser-session probe with redaction-first evidence reports, and a heuristic authenticity reviewer that prefers evidence and consistency over perplexity tricks.
 
 ## Demo video
 
@@ -12,6 +12,7 @@ Recorded local run of the updated prototype:
 
 - Mocks an Internshala-like jobs API with local JSON data.
 - Probes the real public Internshala web surface and exposes read-only live job ingestion.
+- Can optionally attach to a Chrome/Edge browser session exposed over CDP and record page-state evidence without storing applicant contents.
 - Generates a deterministic sample dataset and 1,000 PDF resumes locally.
 - Parses resumes with `pdfplumber` into structured skills, projects, evidence lines, and experience highlights.
 - Scores and ranks candidates with a filter-plus-rank funnel.
@@ -52,13 +53,14 @@ Latest local verification on this machine:
 - regression tests: `4 passed`
 - smoke test: passed
 - interview result in smoke test: `advance`
-- top candidate after smoke run: `python-backend-intern__cand-0016`
+- top candidate after smoke run: `python-backend-intern__cand-0026`
 
 ## Project structure
 
 ```text
 autonomous-hiring-agent/
 |-- api/
+|-- auth_probe/
 |-- detection/
 |-- ingestion/
 |-- interview/
@@ -66,6 +68,7 @@ autonomous-hiring-agent/
 |-- parser/
 |-- scoring/
 |-- data/
+|-- docs/
 |-- scripts/
 `-- tests/
 ```
@@ -118,7 +121,7 @@ curl -X POST http://127.0.0.1:8000/jobs/python-backend-intern/rank ^
   Runs a smaller end-to-end check: bootstrap, ranking, 2-round interview, and one learning update.
 
 - `python scripts/internshala_probe.py`
-  Tries real Internshala access, reports what worked, and records where auth-protected paths stop being useful.
+  Tries real Internshala public access and can also attempt a CDP browser-session attach to a logged-in Chrome/Edge instance, then writes a structured redacted evidence report.
 
 ## Regression tests
 
@@ -132,12 +135,14 @@ The suite covers:
 - interview start validation against a real application
 - unknown leaderboard jobs returning `404`
 - deterministic learning updates
+- authenticated probe schema and redaction behavior
 
 ## Main endpoints
 
 - `GET /`
 - `GET /api/info`
 - `GET /live/internshala/probe`
+- `GET /live/internshala/browser-session-probe`
 - `GET /live/internshala/jobs`
 - `GET /mock/internshala/jobs`
 - `GET /mock/internshala/jobs/{job_id}`
@@ -154,9 +159,13 @@ The suite covers:
 
 - SQLite database file: `memory/hiring_agent.db`
 - Generated resumes: `data/generated/resumes/`
+- Authenticated probe package: `auth_probe/`
+- Authenticated probe artifacts: `artifacts/probe_runs/`
+- Probe docs: `docs/AUTH_PROBE.md`, `docs/LIMITATIONS.md`, `docs/EVIDENCE_TEMPLATE.md`
 - Synthetic candidate ids are job-scoped, for example `python-backend-intern__cand-0001`.
 - The current detector intentionally does not use GPT-2 perplexity. Evaluator feedback called that path anti-correlated with writing quality, so the active scoring path now uses grounded-vs-abstract language heuristics only.
 - The `vendor/` folder is legacy from the earlier GPT-2 experiment and is no longer required by the active code path.
+- `artifacts/internshala_probe.json` contains public job-listing output only: title, company, locations, salary, experience, skills, listing preview text, and detail URLs. It does not contain applicant names, emails, resumes, or cover letters.
 
 ## What I tried
 
@@ -166,6 +175,57 @@ The suite covers:
 - `GET /student/dashboard` did not yield usable recruiter data. It returned a generic JS shell instead of authenticated content.
 - `POST /login/user` with a normal browser user-agent plus CSRF token did not produce a usable machine-readable failure response or session.
 - `robots.txt` explicitly disallows `/student` and several query/detail patterns, which is one reason the prototype keeps production behavior on a mock API and exposes real Internshala only as a read-only probe.
+- The public job-card probe does not expose applicant data. It only surfaces public listing metadata and preview text.
+- There is now a separate browser-session attach path that can connect to a debug-enabled Chrome/Edge instance and summarize the network payloads it sees. If CDP is not exposed, the probe records that attach failure and suggests the exact `--remote-debugging-port` setup needed.
+
+### Browser-session probe
+
+If you already have Chrome or Edge open with an authenticated Internshala session, expose a CDP port and run:
+
+```powershell
+python scripts/internshala_probe.py ^
+  --cdp-url http://127.0.0.1:9222 ^
+  --target-url https://internshala.com/student/dashboard ^
+  --out artifacts/probe_runs/latest.json ^
+  --summary-out artifacts/probe_runs/latest.md
+```
+
+The script will:
+
+- keep the public probe output
+- attempt to attach to the browser session over CDP
+- inspect route-level page state such as title, final URL, visible sections, and whether only counts or shell content rendered
+- summarize matching Internshala `Document`, `XHR`, and `Fetch` responses without storing raw applicant contents
+- redact emails, phone numbers, IDs, cover-letter text, and resume text from stored evidence
+- write one JSON report plus one short markdown summary
+
+The authenticated probe is intentionally isolated from the hiring workflow code:
+
+- `auth_probe/browser.py`: CDP attach and page control
+- `auth_probe/probe.py`: route inspection and evidence assembly
+- `auth_probe/evidence.py`: report writing and network summaries
+- `auth_probe/redaction.py`: aggressive redaction helpers
+- `auth_probe/schema.py`: structured report schema
+- `auth_probe/selectors.py`: narrow route/visibility heuristics
+
+If you do not want to attach to an already-running browser, there is also a Playwright persistent-context mode that launches a dedicated probe profile:
+
+```powershell
+python scripts/internshala_probe.py ^
+  --browser-mode persistent_context ^
+  --profile-dir .playwright-probe-profile ^
+  --target-url https://internshala.com/student/dashboard ^
+  --pause-for-login ^
+  --out artifacts/probe_runs/persistent-latest.json ^
+  --summary-out artifacts/probe_runs/persistent-latest.md
+```
+
+That mode is usually the simplest evaluation flow:
+
+- a dedicated browser window opens
+- you log in manually in that window
+- you navigate to the real employer applications or candidate-detail route
+- you press Enter in the terminal to let the probe capture redacted evidence
 
 ### Authenticity review
 
